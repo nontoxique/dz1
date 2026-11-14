@@ -1,10 +1,11 @@
-import io.qameta.allure.Allure;
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.filter.log.LogDetail;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -12,8 +13,6 @@ import java.util.Map;
 
 import static io.qameta.allure.Allure.step;
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.empty;
-import static org.hamcrest.Matchers.hasItems;
 
 @Tag("APItestdz")
 public class dz4Task1TestClass {
@@ -21,41 +20,64 @@ public class dz4Task1TestClass {
     private RequestSpecification basicRQ = new RequestSpecBuilder()
             .setBaseUri("http://localhost:8080")
             .log(LogDetail.ALL)
+            .addFilter(new AllureRestAssured())
             .build();
 
     @Test
-    void Testempty200() {
-        step("Получить список товаров (без спецификации, page=0, size=10) и проверить, что он пустой", () -> {
-            given()
-                    .baseUri("http://localhost:8080")
-                    .queryParam("page", 0)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/goods/list")
-                    .then()
-                    .log().all()
-                    .statusCode(200)
-                    .body("goods", empty());
+    @DisplayName("Получение пустого списка товаров без спецификации")
+    void testEmpty200() {
+        Response response = step("Отправить запрос на получение списка товаров (page=0, size=10)", () ->
+                given()
+                        .baseUri("http://localhost:8080")
+                        .queryParam("page", 0)
+                        .queryParam("size", 10)
+                        .filter(new AllureRestAssured())
+                        .when()
+                        .get("/goods/list")
+        );
+        response.then().log().all();
+
+        step("Проверить, что код ответа равен 200", () -> {
+            Assertions.assertThat(response.statusCode())
+                    .as("Код ответа должен быть 200")
+                    .isEqualTo(200);
+        });
+
+        step("Проверить, что список товаров пустой", () -> {
+            Assertions.assertThat(response.jsonPath().getList("goods"))
+                    .as("Список товаров должен быть пустым")
+                    .isEmpty();
         });
     }
 
     @Test
-    void Testempty200spec() {
-        step("Получить список товаров (со спецификацией, page=1, size=10) и проверить, что он пустой", () -> {
-            given()
-                    .spec(basicRQ)
-                    .queryParam("size", 10)
-                    .queryParam("page", 1)
-                    .get("/goods/list")
-                    .then()
-                    .log().all()
-                    .statusCode(200)
-                    .body("goods", empty());
+    @DisplayName("Получение пустого списка товаров со спецификацией")
+    void testEmpty200Spec() {
+        Response response = step("Отправить запрос на получение списка товаров (page=1, size=10)", () ->
+                given()
+                        .spec(basicRQ)
+                        .queryParam("size", 10)
+                        .queryParam("page", 1)
+                        .get("/goods/list")
+        );
+        response.then().log().all();
+
+        step("Проверить, что код ответа равен 200", () -> {
+            Assertions.assertThat(response.statusCode())
+                    .as("Код ответа должен быть 200")
+                    .isEqualTo(200);
+        });
+
+        step("Проверить, что список товаров пустой", () -> {
+            Assertions.assertThat(response.jsonPath().getList("goods"))
+                    .as("Список товаров должен быть пустым")
+                    .isEmpty();
         });
     }
 
     @Test
-    void Testaddandget() {
+    @DisplayName("Добавление товара и проверка его наличия в списке")
+    void testAddAndGet() {
         String name = "kekus7";
         double price = 7000;
         Map<String, Object> body = Map.of(
@@ -63,35 +85,54 @@ public class dz4Task1TestClass {
                 "price", price
         );
 
-        step("Добавить товар '" + name + "' с ценой " + price + " и проверить статус 200", () -> {
-            given()
-                    .spec(basicRQ)
-                    .contentType(ContentType.JSON)
-                    .body(body)
-                    .auth()
-                    .basic("admin", "secret123")
-                    .post("/goods/add")
-                    .then()
-                    .log().all()
-                    .statusCode(200);
+        Response addResponse = step("Отправить запрос на добавление товара '" + name + "' с ценой " + price, () ->
+                given()
+                        .spec(basicRQ)
+                        .contentType(ContentType.JSON)
+                        .body(body)
+                        .auth()
+                        .basic("admin", "secret123")
+                        .post("/goods/add")
+        );
+        addResponse.then().log().all();
+
+        step("Проверить, что код ответа при добавлении равен 200", () -> {
+            Assertions.assertThat(addResponse.statusCode())
+                    .as("Код ответа должен быть 200")
+                    .isEqualTo(200);
         });
 
-        step("Проверить наличие товара '" + name + "' с ценой " + price + " в списке", () -> {
-            given()
-                    .spec(basicRQ)
-                    .queryParam("size", 10)
-                    .queryParam("page", 0)
-                    .get("/goods/list")
-                    .then()
-                    .log().all()
-                    .statusCode(200)
-                    .body("goods.name", hasItems(name))
-                    .body("goods.price", hasItems(price));
+        Response listResponse = step("Отправить запрос на получение списка товаров (page=0, size=10)", () ->
+                given()
+                        .spec(basicRQ)
+                        .queryParam("size", 10)
+                        .queryParam("page", 0)
+                        .get("/goods/list")
+        );
+        listResponse.then().log().all();
+
+        step("Проверить, что код ответа при получении списка равен 200", () -> {
+            Assertions.assertThat(listResponse.statusCode())
+                    .as("Код ответа должен быть 200")
+                    .isEqualTo(200);
+        });
+
+        step("Проверить наличие товара '" + name + "' в списке", () -> {
+            Assertions.assertThat(listResponse.jsonPath().getList("goods.name", String.class))
+                    .as("В списке должен присутствовать товар " + name)
+                    .contains(name);
+        });
+
+        step("Проверить цену " + price + " у товара в списке", () -> {
+            Assertions.assertThat(listResponse.jsonPath().getList("goods.price", Double.class))
+                    .as("В списке должна присутствовать цена " + price)
+                    .contains(price);
         });
     }
 
     @Test
-    void Testaddandgetassertj() {
+    @DisplayName("Добавление товара и проверка ответа через AssertJ")
+    void testAddAndGetAssertj() {
         String name = "kekus8";
         double price = 7000;
         Map<String, Object> body = Map.of(
@@ -123,12 +164,14 @@ public class dz4Task1TestClass {
                         .get("/goods/list")
         );
 
-        step("Проверить статус 200 и наличие товара '" + name + "' в ответе", () -> {
+        step("Проверить, что код ответа при получении списка равен 200", () -> {
             Assertions.assertThat(response2.statusCode())
                     .as("Код ответа должен быть 200")
                     .isEqualTo(200);
+        });
 
-            Assertions.assertThat(response2.jsonPath().getString("goods.name"))
+        step("Проверить наличие товара '" + name + "' в ответе", () -> {
+            Assertions.assertThat(response2.jsonPath().getList("goods.name", String.class))
                     .as("В ответе должен содержаться " + name)
                     .contains(name);
         });

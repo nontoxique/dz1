@@ -6,67 +6,82 @@ import io.restassured.response.Response;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
 
-import static com.codeborne.selenide.Condition.*;
+import static com.codeborne.selenide.Condition.text;
+import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selectors.byText;
 import static com.codeborne.selenide.Selenide.$;
 import static io.restassured.RestAssured.given;
+
 @Tag("UItestdz")
 public class dz5Task3TestClass {
     private int good1Id;
     private int good2Id;
     private int good3Id;
 
-    @Step("Создание товара '{name}' с ценой {price} через API")
+    @Step("Создание товара '{0}' с ценой {1} через API")
     private int addgoodapi(String name, double price) {
         Map<String, Object> body = Map.of(
                 "name", name,
                 "price", price
         );
 
-        Response response = given()
-                .baseUri("http://localhost:8080")
-                .contentType(ContentType.JSON)
-                .body(body)
-                .auth()
-                .basic("admin", "secret123")
-                .post("/goods/add");
+        Response response = Allure.step("Отправить POST-запрос на создание товара '" + name + "'", () ->
+                given()
+                        .baseUri("http://localhost:8080")
+                        .contentType(ContentType.JSON)
+                        .body(body)
+                        .auth()
+                        .basic("admin", "secret123")
+                        .post("/goods/add")
+        );
 
-        Assertions.assertThat(response.statusCode())
-                .as("Код ответа должен быть 200")
-                .isEqualTo(200);
+        Allure.step("Проверить, что код ответа при создании товара равен 200", () -> {
+            Assertions.assertThat(response.statusCode())
+                    .as("Код ответа должен быть 200")
+                    .isEqualTo(200);
+        });
 
         return response.path("data.id");
     }
 
     @BeforeEach
-    @Step("Подготовка трех тестовых товаров и открытие главной страницы")
     public void prepareData() {
-        good1Id = addgoodapi("good1", 70);
-        good2Id = addgoodapi("good2", 100);
-        good3Id = addgoodapi("good3", 120);
+        Allure.step("Создание трех тестовых товаров через API", () -> {
+            good1Id = addgoodapi("good1", 70);
+            good2Id = addgoodapi("good2", 100);
+            good3Id = addgoodapi("good3", 120);
+        });
 
-        Selenide.open("http://localhost:8080");
+        Allure.step("Открытие главной страницы магазина", () -> {
+            Selenide.open("http://localhost:8080");
+        });
     }
 
     @AfterEach
-    @Step("Удаление созданных товаров (ID: {this.good1Id}, {this.good2Id}, {this.good3Id}) и закрытие браузера")
     void deleteandclose() {
-        List.of(good1Id, good2Id, good3Id).forEach(id -> {
-            given()
-                    .baseUri("http://localhost:8080")
-                    .auth().basic("admin", "secret123")
-                    .delete("/goods/" + id);
+        Allure.step("Удаление созданных товаров через API (ID: " + good1Id + ", " + good2Id + ", " + good3Id + ")", () -> {
+            List.of(good1Id, good2Id, good3Id).forEach(id ->
+                    given()
+                            .baseUri("http://localhost:8080")
+                            .auth().basic("admin", "secret123")
+                            .delete("/goods/" + id)
+            );
         });
-        Selenide.closeWebDriver();
+
+        Allure.step("Закрытие браузера", () -> {
+            Selenide.closeWebDriver();
+        });
     }
 
     @Test
+    @DisplayName("Добавление трех товаров в корзину и оформление заказа")
     public void add3goods() {
         Allure.step("Добавление товаров 'good1', 'good2' и 'good3' в корзину", () -> {
             $("button[data-name='good1']").click();
@@ -74,8 +89,11 @@ public class dz5Task3TestClass {
             $("button[data-name='good3']").click();
         });
 
-        Allure.step("Открытие корзины и оформление заказа", () -> {
+        Allure.step("Открытие корзины", () -> {
             $("#open-cart-btn").click();
+        });
+
+        Allure.step("Нажатие на кнопку оформления заказа", () -> {
             $("#makeOrder").click();
         });
 
@@ -85,6 +103,7 @@ public class dz5Task3TestClass {
     }
 
     @Test
+    @DisplayName("Проверка расчета итоговой суммы трех товаров в корзине")
     public void checksum() {
         double expectedTotal = Allure.step("Получение цен товаров и добавление их в корзину", () -> {
             double g1 = Double.parseDouble($("button[data-name='good1']").getAttribute("data-price"));
@@ -93,28 +112,37 @@ public class dz5Task3TestClass {
             $("button[data-name='good2']").click();
             double g3 = Double.parseDouble($("button[data-name='good3']").getAttribute("data-price"));
             $("button[data-name='good3']").click();
-            return g2 + g3 + g1;
+            return g1 + g2 + g3;
         });
 
-        Allure.step("Открытие корзины и проверка итоговой суммы (" + (int) expectedTotal + ")", () -> {
+        Allure.step("Открытие корзины", () -> {
             $("#open-cart-btn").click();
-            $("#total-price").shouldBe(visible).shouldHave(text(String.valueOf((int) expectedTotal)));
+        });
+
+        Allure.step("Проверка отображения и значения итоговой суммы (" + (int) expectedTotal + ")", () -> {
+            $("#total-price")
+                    .shouldBe(visible)
+                    .shouldHave(text(String.valueOf((int) expectedTotal)));
         });
     }
 
     @Test
+    @DisplayName("Добавление товара администратором и проверка уведомления")
     public void addasadmin() {
-        Allure.step("Переход в панель администратора и авторизация", () -> {
-            Selenide.element($("a[href='/admin']")).click();
-            Selenide.element($("#username")).sendKeys("admin");
-            Selenide.element($("#password")).sendKeys("secret123");
-            Selenide.element($(".primary")).click();
+        Allure.step("Переход в панель администратора", () -> {
+            $("a[href='/admin']").click();
+        });
+
+        Allure.step("Авторизация под учетной записью администратора", () -> {
+            $("#username").sendKeys("admin");
+            $("#password").sendKeys("secret123");
+            $(".primary").click();
         });
 
         Allure.step("Добавление нового товара 'anothernewgood' с ценой 1337", () -> {
-            Selenide.element($("input#n-name")).sendKeys("anothernewgood");
-            Selenide.element($("input#n-price")).sendKeys("1337");
-            Selenide.element($("#add-btn")).click();
+            $("input#n-name").sendKeys("anothernewgood");
+            $("input#n-price").sendKeys("1337");
+            $("#add-btn").click();
         });
 
         Allure.step("Проверка всплывающего уведомления об успешном добавлении товара", () -> {
@@ -123,12 +151,16 @@ public class dz5Task3TestClass {
     }
 
     @Test
+    @DisplayName("Редактирование названия товара администратором")
     public void editgood() {
-        Allure.step("Переход в панель администратора и авторизация", () -> {
-            Selenide.element($("a[href='/admin']")).click();
-            Selenide.element($("#username")).sendKeys("admin");
-            Selenide.element($("#password")).sendKeys("secret123");
-            Selenide.element($(".primary")).click();
+        Allure.step("Переход в панель администратора", () -> {
+            $("a[href='/admin']").click();
+        });
+
+        Allure.step("Авторизация под учетной записью администратора", () -> {
+            $("#username").sendKeys("admin");
+            $("#password").sendKeys("secret123");
+            $(".primary").click();
         });
 
         Allure.step("Переименование товара с ID " + good1Id + " на 'renamedgood'", () -> {
@@ -136,8 +168,11 @@ public class dz5Task3TestClass {
             $("button.btn-upd[data-id='" + good1Id + "']").click();
         });
 
-        Allure.step("Возврат на главную страницу и проверка нового названия товара", () -> {
+        Allure.step("Возврат на главную страницу магазина", () -> {
             $("body > div.container > div:nth-child(1) > a").click();
+        });
+
+        Allure.step("Проверка нового названия 'renamedgood' у карточки товара с ID " + good1Id, () -> {
             $("#card-" + good1Id).shouldHave(text("renamedgood"));
         });
     }

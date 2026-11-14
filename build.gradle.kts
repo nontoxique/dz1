@@ -1,6 +1,6 @@
 plugins {
     id("java")
-    id("io.qameta.allure") version "3.0.0"
+    id("io.qameta.allure") version "4.3.1"
 }
 
 group = "org.example"
@@ -10,21 +10,31 @@ repositories {
     mavenCentral()
 }
 
+allure {
+    version.set("2.38.1")
+    adapter {
+        allureJavaVersion.set("3.1.1")
+    }
+    report {
+        dependencies {
+            allureRawResultElements(files(layout.buildDirectory.dir("allure-results")))
+        }
+    }
+}
+
 dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.assertj:assertj-core:3.26.3")
     implementation("io.rest-assured:rest-assured:6.0.1")
     testImplementation("com.fasterxml.jackson.core:jackson-databind:2.17.2")
-    // Source: https://mvnrepository.com/artifact/org.seleniumhq.selenium/selenium-java
     implementation("org.seleniumhq.selenium:selenium-java:4.49.0")
-    // Source: https://mvnrepository.com/artifact/com.codeborne/selenide
     implementation("com.codeborne:selenide:7.18.2")
     implementation("org.aeonbits.owner:owner:1.0.12")
-    // Source: https://mvnrepository.com/artifact/io.qameta.allure/allure-selenide
-    implementation("io.qameta.allure:allure-selenide:2.29.1")
-    // Source: https://mvnrepository.com/artifact/io.qameta.allure/allure-rest-assured
-    implementation("io.qameta.allure:allure-rest-assured:2.29.1")
+    implementation(platform("io.qameta.allure:allure-bom:3.1.1"))
+    implementation("io.qameta.allure:allure-selenide")
+    implementation("io.qameta.allure:allure-rest-assured")
+    testImplementation("io.qameta.allure:allure-jupiter")
 }
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
@@ -75,11 +85,7 @@ tasks.register<Test>("UItests") {
         includeTags("UItestdz")
     }
 }
-allure {
-    report {
-        dependencies {
-            allureRawResultElements(files(layout.buildDirectory.dir("allure-results")))
-        }
-    }
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+    systemProperty("allure.results.directory", layout.buildDirectory.dir("allure-results").get().asFile.absolutePath)
 }
-
