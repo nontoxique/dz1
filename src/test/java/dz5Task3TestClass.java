@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 
+import static Config.ConfigProvider.CONFIG;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selectors.byText;
@@ -34,11 +35,11 @@ public class dz5Task3TestClass {
 
         Response response = Allure.step("Отправить POST-запрос на создание товара '" + name + "'", () ->
                 given()
-                        .baseUri("http://localhost:8080")
+                        .baseUri(CONFIG.baseUrl())
                         .contentType(ContentType.JSON)
                         .body(body)
                         .auth()
-                        .basic("admin", "secret123")
+                        .basic(CONFIG.adminLogin(), CONFIG.adminPassword())
                         .post("/goods/add")
         );
 
@@ -60,7 +61,7 @@ public class dz5Task3TestClass {
         });
 
         Allure.step("Открытие главной страницы магазина", () -> {
-            Selenide.open("http://localhost:8080");
+            Selenide.open(CONFIG.baseUrl());
         });
     }
 
@@ -69,8 +70,8 @@ public class dz5Task3TestClass {
         Allure.step("Удаление созданных товаров через API (ID: " + good1Id + ", " + good2Id + ", " + good3Id + ")", () -> {
             List.of(good1Id, good2Id, good3Id).forEach(id ->
                     given()
-                            .baseUri("http://localhost:8080")
-                            .auth().basic("admin", "secret123")
+                            .baseUri(CONFIG.baseUrl())
+                            .auth().basic(CONFIG.adminLogin(), CONFIG.adminPassword())
                             .delete("/goods/" + id)
             );
         });
@@ -134,8 +135,8 @@ public class dz5Task3TestClass {
         });
 
         Allure.step("Авторизация под учетной записью администратора", () -> {
-            $("#username").sendKeys("admin");
-            $("#password").sendKeys("secret123");
+            $("#username").sendKeys(CONFIG.adminLogin());
+            $("#password").sendKeys(CONFIG.adminPassword());
             $(".primary").click();
         });
 
@@ -158,8 +159,8 @@ public class dz5Task3TestClass {
         });
 
         Allure.step("Авторизация под учетной записью администратора", () -> {
-            $("#username").sendKeys("admin");
-            $("#password").sendKeys("secret123");
+            $("#username").sendKeys(CONFIG.adminLogin());
+            $("#password").sendKeys(CONFIG.adminPassword());
             $(".primary").click();
         });
 

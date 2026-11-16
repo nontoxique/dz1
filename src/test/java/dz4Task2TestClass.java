@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
+import static Config.ConfigProvider.CONFIG;
 import static io.qameta.allure.Allure.step;
 import static io.restassured.RestAssured.given;
 
@@ -18,7 +19,7 @@ import static io.restassured.RestAssured.given;
 public class dz4Task2TestClass {
 
     private RequestSpecification basicRQ = new RequestSpecBuilder()
-            .setBaseUri("http://localhost:8080")
+            .setBaseUri(CONFIG.apiUrl())
             .log(LogDetail.ALL)
             .addFilter(new AllureRestAssured())
             .build();
@@ -39,7 +40,7 @@ public class dz4Task2TestClass {
                         .contentType(ContentType.JSON)
                         .body(body)
                         .auth()
-                        .basic("admin", "secret123")
+                        .basic(CONFIG.adminLogin(), CONFIG.adminPassword())
                         .post("/goods/add")
         );
 
@@ -118,7 +119,7 @@ public class dz4Task2TestClass {
                         .contentType(ContentType.JSON)
                         .body(body)
                         .auth()
-                        .basic("admin", "secret123")
+                        .basic(CONFIG.adminLogin(), CONFIG.adminPassword())
                         .post("/goods/ad")
         );
 
@@ -143,7 +144,7 @@ public class dz4Task2TestClass {
                         .contentType(ContentType.JSON)
                         .body(body)
                         .auth()
-                        .basic("admin", "secret123")
+                        .basic(CONFIG.adminLogin(), CONFIG.adminPassword())
                         .post("/goods/add")
         );
         response.then().log().all();
@@ -177,7 +178,7 @@ public class dz4Task2TestClass {
                         .contentType(ContentType.JSON)
                         .body(body)
                         .auth()
-                        .basic("admin", "secret123")
+                        .basic(CONFIG.adminLogin(), CONFIG.adminPassword())
                         .post("/goods/add")
         );
         response.then().log().all();
@@ -194,7 +195,7 @@ public class dz4Task2TestClass {
                         .contentType(ContentType.JSON)
                         .body(body)
                         .auth()
-                        .basic("admin", "secret123")
+                        .basic(CONFIG.adminLogin(), CONFIG.adminPassword())
                         .post("/goods/add")
         );
         response2.then().log().all();
@@ -249,7 +250,7 @@ public class dz4Task2TestClass {
         Response response = step("Удаление продукта с несуществующим id " + id, () ->
                 given()
                         .spec(basicRQ)
-                        .auth().basic("admin", "secret123")
+                        .auth().basic(CONFIG.adminLogin(), CONFIG.adminPassword())
                         .pathParam("id", id)
                         .delete("/goods/{id}")
         );

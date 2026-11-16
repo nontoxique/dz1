@@ -4,9 +4,11 @@ import Config.ConfigProvider;
 import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Allure;
 import io.qameta.allure.Step;
 import org.junit.jupiter.api.*;
 
+import static Config.ConfigProvider.CONFIG;
 import static com.codeborne.selenide.Selenide.$x;
 import static io.qameta.allure.Allure.step;
 
@@ -20,15 +22,15 @@ public class dz8TestClassTask1mainpage {
 
     public SelenideElement adminpanel = $x("//a[@href='/admin']");
     public SelenideElement cartbutton = $x("//button[@id='open-cart-btn']");
-    public SelenideElement item36 = $x("//button[@data-action='add-to-cart' and @data-id='36']");
-    public SelenideElement onemoreitem36 = $x("//button[@data-id='36' and @data-action='qty-change' and text()='+']");
-    public SelenideElement onelessitem36 = $x("//button[@data-id='36' and @data-action='qty-change' and text()='-']");
-    public SelenideElement changenumber36 = $x("//input[@id='q-36' and @type='number' and @min='1']");
+    public SelenideElement poitem = $x("//button[@data-action='add-to-cart' and @data-name='" + CONFIG.pageobjectitem() + "']");
+    public SelenideElement onemorepoitem = $x("//div[@data-name='" + CONFIG.pageobjectitem() + "']//button[@data-action='qty-change' and text()='+']");
+    public SelenideElement onelesspoitem = $x("//div[@data-name='" + CONFIG.pageobjectitem() + "']//button[@data-action='qty-change' and text()='-']");
+    public SelenideElement changeponumber = $x("//input[//div[@data-name='Предмет']//input[@type='number'] and @type='number' and @min='1']");
 
     @BeforeEach
     void openchrome() {
         step("Открытие браузера и переход на главную страницу магазина", () -> {
-            Selenide.open("http://localhost:8080");
+            Selenide.open(CONFIG.baseUrl());
         });
     }
 
@@ -49,24 +51,28 @@ public class dz8TestClassTask1mainpage {
         cartbutton.click();
     }
 
-    @Step("Добавление товара с ID 36 в корзину")
-    public void additem36() {
-        item36.click();
+    public void additem() {
+        step("Добавление товара " + CONFIG.pageobjectitem() + " в корзину", () -> {
+            poitem.click();
+        });
     }
 
-    @Step("Увеличение количества товара с ID 36 на 1")
-    public void plusitem36() {
-        onemoreitem36.click();
+    public void plusitem() {
+        step("Увеличение количества товара " + CONFIG.pageobjectitem() + " на 1", () -> {
+            onemorepoitem.click();
+        });
     }
 
-    @Step("Уменьшение количества товара с ID 36 на 1")
-    public void minusitem36() {
-        onelessitem36.click();
+    public void minusitem() {
+        step("Уменьшение количества товара " + CONFIG.pageobjectitem() + " на 1", () -> {
+            onelesspoitem.click();
+        });
     }
 
-    @Step("Ввод количества {number} для товара с ID 36")
-    public void insertnumberfor36(Integer number) {
-        changenumber36.setValue(String.valueOf(number));
+    public void insertnumberfor(Integer number) {
+        step("Ввод количества " + number + " для товара " + CONFIG.pageobjectitem(), () -> {
+            changeponumber.setValue(String.valueOf(number));
+        });
     }
 
     @Test
@@ -86,31 +92,31 @@ public class dz8TestClassTask1mainpage {
     }
 
     @Test
-    public void item36test() {
-        step("Проверка видимости и текста кнопки 'В корзину' у товара с ID 36", () -> {
-            item36.shouldHave(Condition.text("В корзину"))
+    public void itemtest() {
+        step("Проверка видимости и текста кнопки 'В корзину' у товара " + CONFIG.pageobjectitem(), () -> {
+            poitem.shouldHave(Condition.text("В корзину"))
                     .shouldBe(Condition.visible);
         });
     }
 
     @Test
-    public void onemoreitem36test() {
-        step("Проверка видимости кнопки '+' для товара с ID 36", () -> {
-            onemoreitem36.shouldBe(Condition.visible);
+    public void onemoreitemtest() {
+        step("Проверка видимости кнопки '+' для товара " + CONFIG.pageobjectitem(), () -> {
+            onemorepoitem.shouldBe(Condition.visible);
         });
     }
 
     @Test
-    public void onelessitem36test() {
-        step("Проверка видимости кнопки '-' для товара с ID 36", () -> {
-            onelessitem36.shouldBe(Condition.visible);
+    public void onelessitemtest() {
+        step("Проверка видимости кнопки '-' для товара " + CONFIG.pageobjectitem(), () -> {
+            onelesspoitem.shouldBe(Condition.visible);
         });
     }
 
     @Test
-    public void changenumber36test() {
-        step("Проверка видимости поля ввода количества для товара с ID 36", () -> {
-            changenumber36.shouldBe(Condition.visible);
+    public void changenumbertest() {
+        step("Проверка видимости поля ввода количества для товара " + CONFIG.pageobjectitem(), () -> {
+            changeponumber.shouldBe(Condition.visible);
         });
     }
 }

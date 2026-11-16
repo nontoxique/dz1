@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.Map;
 
+import static Config.ConfigProvider.CONFIG;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
@@ -39,11 +40,11 @@ public class dz5Task2TestClass {
 
         Response response = Allure.step("Отправить POST-запрос на добавление товара '" + name + "'", () ->
                 given()
-                        .baseUri("http://localhost:8080")
+                        .baseUri(CONFIG.baseUrl())
                         .contentType(ContentType.JSON)
                         .body(body)
                         .auth()
-                        .basic("admin", "secret123")
+                        .basic(CONFIG.adminLogin(), CONFIG.adminPassword())
                         .post("/goods/add")
         );
 
@@ -59,10 +60,10 @@ public class dz5Task2TestClass {
     @BeforeEach
     public void prepareData() {
         Allure.step("Подготовка тестовых данных через API", () -> {
-            good1Id = addgoodapi("good1", 70);
+            good1Id = addgoodapi(CONFIG.firstItemName(), CONFIG.firstItemPrice());
         });
         Allure.step("Открытие главной страницы магазина", () -> {
-            Selenide.open("http://localhost:8080");
+            Selenide.open(CONFIG.baseUrl());
         });
     }
 
@@ -70,8 +71,8 @@ public class dz5Task2TestClass {
     void deleteAndClose() {
         Allure.step("Удаление тестового товара через API (ID: " + good1Id + ")", () -> {
             given()
-                    .baseUri("http://localhost:8080")
-                    .auth().basic("admin", "secret123")
+                    .baseUri(CONFIG.baseUrl())
+                    .auth().basic(CONFIG.adminLogin(), CONFIG.adminPassword())
                     .delete("/goods/" + good1Id);
         });
         Allure.step("Закрытие браузера", () -> {
@@ -86,8 +87,8 @@ public class dz5Task2TestClass {
             $("a[href='/admin']").click();
         });
         Allure.step("Авторизация под учетной записью администратора", () -> {
-            $("#username").sendKeys("admin");
-            $("#password").sendKeys("secret123");
+            $("#username").sendKeys(CONFIG.adminLogin());
+            $("#password").sendKeys(CONFIG.adminPassword());
             $(".primary").click();
         });
         Allure.step("Добавление нового товара 'newgood' с ценой 1337", () -> {
@@ -131,7 +132,7 @@ public class dz5Task2TestClass {
             $("a[href='/admin']").click();
         });
         Allure.step("Ввод неверных учетных данных администратора", () -> {
-            $("#username").sendKeys("admin");
+            $("#username").sendKeys(CONFIG.adminLogin());
             $("#password").sendKeys("secret124");
             $(".primary").click();
         });
@@ -171,8 +172,8 @@ public class dz5Task2TestClass {
             $("a[href='/admin']").click();
         });
         Allure.step("Авторизация под учетной записью администратора", () -> {
-            $("#username").sendKeys("admin");
-            $("#password").sendKeys("secret123");
+            $("#username").sendKeys(CONFIG.adminLogin());
+            $("#password").sendKeys(CONFIG.adminPassword());
             $(".primary").click();
         });
         Allure.step("Создание товара 'newgood' с ценой 1337", () -> {

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
+import static Config.ConfigProvider.CONFIG;
 import static io.qameta.allure.Allure.step;
 import static io.restassured.RestAssured.given;
 
@@ -18,7 +19,7 @@ import static io.restassured.RestAssured.given;
 public class dz4Task1TestClass {
 
     private RequestSpecification basicRQ = new RequestSpecBuilder()
-            .setBaseUri("http://localhost:8080")
+            .setBaseUri(CONFIG.apiUrl())
             .log(LogDetail.ALL)
             .addFilter(new AllureRestAssured())
             .build();
@@ -28,7 +29,7 @@ public class dz4Task1TestClass {
     void testEmpty200() {
         Response response = step("Отправить запрос на получение списка товаров (page=0, size=10)", () ->
                 given()
-                        .baseUri("http://localhost:8080")
+                        .baseUri(CONFIG.apiUrl())
                         .queryParam("page", 0)
                         .queryParam("size", 10)
                         .filter(new AllureRestAssured())
@@ -91,7 +92,7 @@ public class dz4Task1TestClass {
                         .contentType(ContentType.JSON)
                         .body(body)
                         .auth()
-                        .basic("admin", "secret123")
+                        .basic(CONFIG.adminLogin(), CONFIG.adminPassword())
                         .post("/goods/add")
         );
         addResponse.then().log().all();
@@ -146,7 +147,7 @@ public class dz4Task1TestClass {
                         .contentType(ContentType.JSON)
                         .body(body)
                         .auth()
-                        .basic("admin", "secret123")
+                        .basic(CONFIG.adminLogin(), CONFIG.adminPassword())
                         .post("/goods/add")
         );
 

@@ -41,4 +41,8 @@ public interface ProjectConfig extends Config {
     @Key("firstitem.price")
     @DefaultValue("70")
     Integer firstItemPrice();
+
+    @Key("pageobject.item")
+    @DefaultValue("Предмет")
+    String pageobjectitem();
 }

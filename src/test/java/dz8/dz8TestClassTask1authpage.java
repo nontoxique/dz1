@@ -28,7 +28,7 @@ public class dz8TestClassTask1authpage {
     @BeforeEach
     @Step("Открытие страницы авторизации")
     void openChrome() {
-        Selenide.open("http://localhost:8080/login");
+        Selenide.open(CONFIG.baseUrl());
     }
 
     @Step("Ввод логина '{login}'")

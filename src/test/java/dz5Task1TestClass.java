@@ -14,6 +14,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
+import static Config.ConfigProvider.CONFIG;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
 
@@ -25,7 +26,7 @@ public class dz5Task1TestClass {
     void setup() {
         Allure.step("Открытие браузера и главной страницы магазина", () -> {
             driver = new ChromeDriver();
-            driver.get("http://localhost:8080");
+            driver.get(CONFIG.baseUrl());
         });
     }
 
@@ -46,8 +47,8 @@ public class dz5Task1TestClass {
         });
 
         Allure.step("Авторизация под учетной записью администратора", () -> {
-            driver.findElement(By.cssSelector("#username")).sendKeys("admin");
-            driver.findElement(By.cssSelector("#password")).sendKeys("secret123");
+            driver.findElement(By.cssSelector("#username")).sendKeys(CONFIG.adminLogin());
+            driver.findElement(By.cssSelector("#password")).sendKeys(CONFIG.adminPassword());
             driver.findElement(By.cssSelector(".primary")).click();
         });
 
